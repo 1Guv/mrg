@@ -95,6 +95,11 @@ export class ConversionTrackingService {
     this.send('generate_lead', { lead_source: 'seller_enquiry', enquiry_type: enquiryType, guest });
   }
 
+  /** A "plates for sale like yours" link under a valuation result was clicked. */
+  valuationMatchClicked(plate: string, sourceCollection: string, tier: 1 | 2 | 3): void {
+    this.send('valuation_match_click', { plate, source_collection: sourceCollection, tier });
+  }
+
   shared(method: 'native' | 'whatsapp' | 'facebook' | 'copy'): void {
     this.send('share', { method, content_type: 'valuation' });
   }

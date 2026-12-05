@@ -31,6 +31,7 @@ import { Router } from '@angular/router';
 import { ShareButtonsComponent } from '../../shared/share-buttons/share-buttons.component';
 import { ValuationFeedbackComponent } from '../../shared/valuation-feedback/valuation-feedback.component';
 import { PlateValuationMessageFeedbackComponent } from '../../shared/plate-valuation-message-feedback/plate-valuation-message-feedback.component';
+import { PlatesLikeYoursComponent } from '../../shared/plates-like-yours/plates-like-yours.component';
 
 export const MY_FORMATS = {
   parse: {
@@ -68,6 +69,7 @@ export const MY_FORMATS = {
       PlateValuationMessageFeedbackComponent,
       ValuationEmailGateComponent,
       ListNowPromptComponent,
+      PlatesLikeYoursComponent,
     ],
     templateUrl: './reg-plate-valuation-results.component.html',
     styleUrl: './reg-plate-valuation-results.component.scss',

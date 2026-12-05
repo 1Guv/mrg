@@ -1,0 +1,16 @@
+@if (matches().length) {
+  <section class="plates-like-yours">
+    <h2>Plates for sale like yours</h2>
+    <ul class="similar-plates">
+      @for (match of matches(); track match.listing.plateCharacters) {
+        <li>
+          <a [routerLink]="plateLink(match)" (click)="onClick(match)">
+            <span class="similar-plate">{{ match.listing.plateCharacters | uppercase }}</span>
+            <span class="similar-price">£{{ match.listing.askingPrice }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <a class="see-all" routerLink="/plates-for-sale">See all plates for sale</a>
+  </section>
+}
