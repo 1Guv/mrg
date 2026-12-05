@@ -19,6 +19,7 @@ import { priceValuation, ValuationReason } from '../../formulas/minimum-value';
 import { MinimumValueNoticeComponent } from '../../shared/minimum-value-notice/minimum-value-notice.component';
 import { ValuationGateService } from '../../services/valuation-gate.service';
 import { ListNowPromptComponent } from '../../shared/list-now-prompt/list-now-prompt.component';
+import { PlatesLikeYoursComponent } from '../../shared/plates-like-yours/plates-like-yours.component';
 import { ConversionTrackingService } from '../../services/conversion-tracking.service';
 import { ValuationEmailGateComponent } from '../../shared/valuation-email-gate/valuation-email-gate.component';
 import { PlateListingService } from '../../services/plate-listing.service';
@@ -56,6 +57,7 @@ type PositionType = 'digit' | 'letter';
     PlateValuationTotalsComponent,
     ValuationEmailGateComponent,
     ListNowPromptComponent,
+    PlatesLikeYoursComponent,
     MinimumValueNoticeComponent,
   ],
   templateUrl: './suffix-plate-valuation.component.html',
