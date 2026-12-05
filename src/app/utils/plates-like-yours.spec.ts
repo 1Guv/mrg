@@ -30,12 +30,17 @@ describe('matchTier', () => {
     expect(matchTier('S1NGH', 'MR51NGH')).toBe(1);
   });
 
-  it('is 2 when only the first 2 letters match', () => {
-    expect(matchTier('AB12CDE', 'AB65XYZ')).toBe(2);
+  it('is 2 when initials match on non-current plates', () => {
+    expect(matchTier('S1ABC', 'S1XYZ')).toBe(2);
   });
 
-  it('is 3 when only the format matches', () => {
-    expect(matchTier('AB12CDE', 'XY65ZZZ')).toBe(3);
+  it('ignores the area code of current-style plates', () => {
+    expect(matchTier('AB12CDE', 'AB65XYZ')).toBeNull();
+    expect(matchTier('S1ABC', 'SI65XYZ')).toBeNull();
+  });
+
+  it('does not match on format alone', () => {
+    expect(matchTier('AB12CDE', 'XY65ZZZ')).toBeNull();
   });
 
   it('is null for an empty candidate', () => {
@@ -43,7 +48,7 @@ describe('matchTier', () => {
   });
 
   it('never gives a short plate tier 1', () => {
-    expect(matchTier('A1', 'A1B')).not.toBe(1);
+    expect(matchTier('A1', 'A1B')).toBe(2);
   });
 });
 
@@ -82,6 +87,10 @@ describe('platesLikeYours', () => {
 
   it('is empty when nothing matches', () => {
     expect(platesLikeYours('S1NGH', [listing('ZZ99ZZZ')])).toEqual([]);
+  });
+
+  it('does not pad a current-style valuation with unrelated plates', () => {
+    expect(platesLikeYours('ZZ99ZZZ', [listing('AB12CDE'), listing('ZZ65XYW'), listing('A1')])).toEqual([]);
   });
 
   it('skips listings with no plate characters', () => {

@@ -2,7 +2,7 @@ import { PlateListing } from '../models/plate-listing.model';
 import { normalisePlate } from './normalise-plate';
 import { plateFormat } from './plate-format';
 
-export type MatchTier = 1 | 2 | 3;
+export type MatchTier = 1 | 2;
 
 export interface PlateMatch {
   listing: PlateListing;
@@ -29,16 +29,18 @@ function sharesRun(a: string, b: string, length: number): boolean {
 /**
  * How closely a candidate plate matches the valued one:
  * 1 = shares a run of 4+ letters (the same word or name),
- * 2 = starts with the same 2 letters, 3 = same DVLA format, null = no match.
+ * 2 = same first 2 letters (initials), null = no match.
+ * Initials don't count on current-style plates, where the first two
+ * letters are just an area code. Format alone is never a match, so
+ * unrelated plates are not shown as padding.
  */
 export function matchTier(valued: string, candidate: string): MatchTier | null {
   const a = readsAs(valued);
   const b = readsAs(candidate);
   if (!a || !b) return null;
   if (sharesRun(a, b, 4)) return 1;
-  if (a.length >= 2 && a.slice(0, 2) === b.slice(0, 2)) return 2;
-  const format = plateFormat(normalisePlate(valued));
-  if (format && format === plateFormat(normalisePlate(candidate))) return 3;
+  const isCurrent = (reg: string) => plateFormat(reg) === 'current';
+  if (a.length >= 2 && a.slice(0, 2) === b.slice(0, 2) && !isCurrent(valued) && !isCurrent(candidate)) return 2;
   return null;
 }
 

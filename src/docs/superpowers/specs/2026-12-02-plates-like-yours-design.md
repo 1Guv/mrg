@@ -26,9 +26,9 @@ The 20 free listings (`plate-listings-new`, pay-to-unlock) have had no enquiries
 - `readsAs(reg)`: upper case, no spaces, digits read as letters (0→O, 1→I, 2→Z, 3→E, 4→A, 5→S, 6→G, 7→T, 8→B, 9→G). `S1NGH` → `SINGH`.
 - Tiers, from strongest to weakest:
   1. **Same word.** The two `readsAs` strings share a run of 4 or more letters (e.g. `S1NGH` and `MR51NGH`).
-  2. **Same initials.** For dateless or prefix plates the leading letters match; for any format, the first 2 letters of `readsAs` match.
-  3. **Same format** (`plateFormat`).
-- Within a tier: free listings first, then newest. Take up to 4 from tier 1 onward and stop there. If nothing matches in any tier, the section is hidden.
+  2. **Same initials.** The first 2 letters of `readsAs` match, and neither plate is current-style (on current-style plates those letters are only an area code).
+  - There is no "same format" tier. After review it was dropped because format alone filled all 4 slots with unrelated plates for almost any valuation, which breaks the "no irrelevant padding" anti-goal.
+- Within a tier: free listings first, then newest. Take up to 4, tier 1 first. If nothing matches, the section is hidden (most current-style valuations will show nothing unless a plate shares a word).
 - Exclude sold listings, the valued plate itself, and duplicates by normalised plate.
 
 ## UI

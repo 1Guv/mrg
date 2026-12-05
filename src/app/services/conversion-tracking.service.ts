@@ -96,7 +96,7 @@ export class ConversionTrackingService {
   }
 
   /** A "plates for sale like yours" link under a valuation result was clicked. */
-  valuationMatchClicked(plate: string, sourceCollection: string, tier: 1 | 2 | 3): void {
+  valuationMatchClicked(plate: string, sourceCollection: string, tier: 1 | 2): void {
     this.send('valuation_match_click', { plate, source_collection: sourceCollection, tier });
   }
 
