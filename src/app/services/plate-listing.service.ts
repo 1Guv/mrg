@@ -79,15 +79,25 @@ export class PlateListingService {
     });
   }
 
+  /** The seller's listings from both collections, each tagged with where it lives. */
   getMyListings(uid: string): Observable<PlateListing[]> {
-    const ref = collection(this.firestore, this.COLLECTION_NEW);
-    const q = query(ref, where('sellerUid', '==', uid));
-    return collectionData(q, { idField: 'id' }) as Observable<PlateListing[]>;
+    const mine = (name: string) => (collectionData(
+      query(collection(this.firestore, name), where('sellerUid', '==', uid)), { idField: 'id' }
+    ) as Observable<PlateListing[]>).pipe(
+      map(listings => listings.map(l => ({ ...l, _collection: name })))
+    );
+    return combineLatest([mine(this.COLLECTION_NEW), mine(this.COLLECTION)]).pipe(
+      map(([newListings, oldListings]) => [...newListings, ...oldListings])
+    );
   }
 
-  updateListing(id: string, data: { askingPrice: string; meanings: string }): Promise<void> {
-    const ref = doc(this.firestore, `${this.COLLECTION_NEW}/${id}`);
-    return updateDoc(ref, data);
+  updateListing(
+    id: string,
+    data: { askingPrice: string; meanings: string },
+    collectionName: string = this.COLLECTION_NEW
+  ): Promise<void> {
+    const name = collectionName === this.COLLECTION ? this.COLLECTION : this.COLLECTION_NEW;
+    return updateDoc(doc(this.firestore, `${name}/${id}`), data);
   }
 
   /** AI-written description of what a plate spells (functions/src/plate-meanings.ts). */

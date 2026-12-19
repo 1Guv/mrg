@@ -307,7 +307,7 @@ export class AccountDashboardComponent implements OnInit, OnDestroy {
       await this.plateListingService.updateListing(id, {
         askingPrice: String(form.value.askingPrice),
         meanings: form.value.meanings ?? '',
-      });
+      }, listing._collection);
       form.markAsPristine();
     } catch {
       const errs = new Map(this.saveError());
