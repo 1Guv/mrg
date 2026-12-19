@@ -45,31 +45,31 @@
 
                 <mat-form-field class="w-100 mt-3" appearance="outline">
                     <mat-label>Search plates</mat-label>
-                    <input matInput [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)" placeholder="e.g. F1 or AB12">
+                    <input matInput [ngModel]="searchTerm()" (ngModelChange)="onSearchChange($event)" placeholder="e.g. F1 or AB12">
                     <mat-icon matSuffix>search</mat-icon>
                 </mat-form-field>
 
                 <div class="listings-count">
-                    @if (searchTerm.trim()) {
-                        <span>{{ filteredListings.length }} of {{ allListings.length }} plates</span>
+                    @if (searchTerm().trim()) {
+                        <span>{{ filteredListings().length }} of {{ allListings().length }} plates</span>
                     } @else {
-                        <span>{{ allListings.length }} plates</span>
+                        <span>{{ allListings().length }} plates</span>
                     }
                 </div>
 
-                @if (allListings.length === 0) {
+                @if (allListings().length === 0) {
                     <div class="d-flex flex-column align-items-center py-5">
                         <mat-spinner diameter="40" class="mb-3" aria-label="Loading listings" />
                         <p class="text-muted">Loading listings...</p>
                     </div>
-                } @else if (filteredListings.length === 0) {
+                } @else if (filteredListings().length === 0) {
                     <div class="d-flex flex-column align-items-center py-4">
                         <mat-icon class="storefront-icon">search_off</mat-icon>
-                        <p class="text-muted">No plates found for "{{ searchTerm }}"</p>
+                        <p class="text-muted">No plates found for "{{ searchTerm() }}"</p>
                     </div>
                 } @else {
                     <cdk-virtual-scroll-viewport itemSize="420" minBufferPx="840" maxBufferPx="1260" class="listings-viewport">
-                        <div *cdkVirtualFor="let row of listingRows; trackBy: trackRow; templateCacheSize: 0" class="listings-row">
+                        <div *cdkVirtualFor="let row of listingRows(); trackBy: trackRow; templateCacheSize: 0" class="listings-row">
                             @for (listing of row; track listing === 'sell' ? 'sell' : listing.id) {
                                 @if (listing === 'sell') {
                                     <div class="sell-slot">
@@ -92,13 +92,13 @@
         <mat-tab>
             <ng-template mat-tab-label><span appTrackClick="sold-tab">Sold</span></ng-template>
             <div class="tab-content">
-                @if (soldListings.length === 0) {
+                @if (soldListings().length === 0) {
                     <div class="d-flex justify-content-center py-5">
                         <p class="text-muted">No sold plates yet.</p>
                     </div>
                 } @else {
                     <cdk-virtual-scroll-viewport itemSize="380" minBufferPx="760" maxBufferPx="1140" class="listings-viewport">
-                        <div *cdkVirtualFor="let row of soldListingRows; trackBy: trackRow; templateCacheSize: 0" class="listings-row">
+                        <div *cdkVirtualFor="let row of soldListingRows(); trackBy: trackRow; templateCacheSize: 0" class="listings-row">
                             @for (listing of row; track listing.id) {
                                 <app-plate-listing-card [listing]="listing" variant="sold" />
                             }

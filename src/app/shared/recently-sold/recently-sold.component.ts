@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UpperCasePipe, DecimalPipe } from '@angular/common';
 import { PlateListing } from '../../models/plate-listing.model';
 import { PlateListingService } from '../../services/plate-listing.service';
@@ -16,7 +17,7 @@ export class RecentlySoldComponent {
   soldListings: PlateListing[] = [];
 
   constructor() {
-    this.plateListingService.getSold().subscribe(listings => {
+    this.plateListingService.getSold().pipe(takeUntilDestroyed()).subscribe(listings => {
       this.soldListings = listings;
     });
   }

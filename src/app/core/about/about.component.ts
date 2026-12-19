@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { take } from 'rxjs';
 import { PlateListingService } from '../../services/plate-listing.service';
 import { ValuationService } from '../../services/valuation.service';
 
@@ -25,7 +26,8 @@ export class AboutComponent implements OnInit {
   displayValuations = 0;
 
   ngOnInit(): void {
-    this.plateListingService.getAll().subscribe(listings => {
+    // The counters animate once, from the first snapshot.
+    this.plateListingService.getAll().pipe(take(1)).subscribe(listings => {
       this.totalListed = listings.filter(l => !l.isSold).length;
       this.totalSold = listings.filter(l => l.isSold).length * 8;
       this.totalValue = listings

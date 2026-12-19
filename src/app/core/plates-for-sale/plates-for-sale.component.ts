@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -24,6 +25,13 @@ import { Firestore, addDoc, collection, serverTimestamp } from '@angular/fire/fi
 type GridItem = PlateListing | 'sell';
 const SELL_SLOT_INDEX = 3;
 
+/** Splits items into rows of two for the grid. */
+function pairs<T>(items: T[]): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
+  return rows;
+}
+
 @Component({
   selector: 'app-plates-for-sale',
   standalone: true,
@@ -43,45 +51,34 @@ export class PlatesForSaleComponent implements OnInit, OnDestroy {
 
   // Tab order: 0 = Sell, 1 = Buy, 2 = Sold. Buy is the default landing tab.
   selectedTabIndex = 1;
-  allListings: PlateListing[] = [];
-  searchTerm = '';
+  readonly allListings = signal<PlateListing[]>([]);
+  readonly searchTerm = signal('');
 
-  get filteredListings(): PlateListing[] {
-    const term = this.searchTerm.trim().toLowerCase().replace(/\s/g, '');
-    const available = this.allListings.filter(p => !p.isSold);
+  // Computed so they rebuild only when the listings or the search change,
+  // not on every change detection pass (scrolling, typing, mouse moves).
+  readonly filteredListings = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase().replace(/\s/g, '');
+    const available = this.allListings().filter(p => !p.isSold);
     if (!term) return available;
     return available.filter(p =>
       p.plateCharacters.toLowerCase().replace(/\s/g, '').includes(term) ||
       p.meanings?.toLowerCase().includes(term)
     );
-  }
+  });
 
-  get soldListings(): PlateListing[] {
-    return this.allListings.filter(p => p.isSold);
-  }
+  readonly soldListings = computed(() => this.allListings().filter(p => p.isSold));
 
   /**
    * The Buy grid, two to a row, with a "Your plate could be here" card in the
    * fourth slot when nobody is searching.
    */
-  get listingRows(): GridItem[][] {
-    const items: GridItem[] = [...this.filteredListings];
-    if (!this.searchTerm.trim() && items.length >= SELL_SLOT_INDEX) items.splice(SELL_SLOT_INDEX, 0, 'sell');
-    const rows: GridItem[][] = [];
-    for (let i = 0; i < items.length; i += 2) {
-      rows.push(items.slice(i, i + 2));
-    }
-    return rows;
-  }
+  readonly listingRows = computed(() => {
+    const items: GridItem[] = [...this.filteredListings()];
+    if (!this.searchTerm().trim() && items.length >= SELL_SLOT_INDEX) items.splice(SELL_SLOT_INDEX, 0, 'sell');
+    return pairs(items);
+  });
 
-  get soldListingRows(): PlateListing[][] {
-    const items = this.soldListings;
-    const rows: PlateListing[][] = [];
-    for (let i = 0; i < items.length; i += 2) {
-      rows.push(items.slice(i, i + 2));
-    }
-    return rows;
-  }
+  readonly soldListingRows = computed(() => pairs(this.soldListings()));
 
   ngOnInit(): void {
     this.route.queryParams.pipe(take(1)).subscribe(params => {
@@ -103,7 +100,7 @@ export class PlatesForSaleComponent implements OnInit, OnDestroy {
   }
 
   onSearchChange(value: string): void {
-    this.searchTerm = value;
+    this.searchTerm.set(value);
     const normalized = value.trim().toLowerCase().replace(/\s/g, '');
     this.searchSubject.next(normalized);
   }
@@ -112,7 +109,7 @@ export class PlatesForSaleComponent implements OnInit, OnDestroy {
     this.authService.currentUser$.pipe(take(1)).subscribe(user => {
       addDoc(collection(this.firestore, 'buyer_searches'), {
         term,
-        resultsCount: this.filteredListings.length,
+        resultsCount: this.filteredListings().length,
         searchedAt: serverTimestamp(),
         userId: (user as any)?.uid ?? null,
       });
@@ -127,8 +124,8 @@ export class PlatesForSaleComponent implements OnInit, OnDestroy {
   readonly listingFee = this.plateListingService.listingFee;
 
   constructor() {
-    this.plateListingService.getAll().subscribe(listings => {
-      this.allListings = listings;
+    this.plateListingService.getAll().pipe(takeUntilDestroyed()).subscribe(listings => {
+      this.allListings.set(listings);
     });
   }
 

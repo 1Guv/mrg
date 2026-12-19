@@ -12,7 +12,7 @@ import {
   updateDoc,
   runTransaction
 } from '@angular/fire/firestore';
-import { combineLatest, map, Observable } from 'rxjs';
+import { combineLatest, map, Observable, shareReplay } from 'rxjs';
 import { PlateListing } from '../models/plate-listing.model';
 import { LISTING_FEE } from '../constants/listing-fee';
 import { normalisePlate } from '../utils/normalise-plate';
@@ -33,7 +33,19 @@ export class PlateListingService {
   private readonly COLLECTION_NEW = 'plate-listings-new';
   readonly listingFee = LISTING_FEE;
 
+  private all$?: Observable<PlateListing[]>;
+
+  /**
+   * Every listing, newest first. One live query per collection is shared by
+   * all subscribers and closed when the last one unsubscribes.
+   */
   getAll(): Observable<PlateListing[]> {
+    return this.all$ ??= this.queryAll().pipe(
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+  }
+
+  private queryAll(): Observable<PlateListing[]> {
     const oldRef = collection(this.firestore, this.COLLECTION);
     const newRef = collection(this.firestore, this.COLLECTION_NEW);
     const old$ = collectionData(
@@ -51,17 +63,7 @@ export class PlateListingService {
   }
 
   getSold(): Observable<PlateListing[]> {
-    const oldRef = collection(this.firestore, this.COLLECTION);
-    const newRef = collection(this.firestore, this.COLLECTION_NEW);
-    const old$ = collectionData(
-      query(oldRef, where('isSold', '==', true)), { idField: 'id' }
-    ) as Observable<PlateListing[]>;
-    const new$ = collectionData(
-      query(newRef, where('isSold', '==', true)), { idField: 'id' }
-    ) as Observable<PlateListing[]>;
-    return combineLatest([new$, old$]).pipe(
-      map(([newListings, oldListings]) => [...newListings, ...oldListings])
-    );
+    return this.getAll().pipe(map(listings => listings.filter(l => l.isSold)));
   }
 
   async getById(id: string): Promise<PlateListing | null> {
